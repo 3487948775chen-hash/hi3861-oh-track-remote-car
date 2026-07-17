@@ -1,4 +1,4 @@
-# 智能小车项目
+
 \# hi3861-oh-smart-car
 
 基于Hi3861 WiFi IoT套件的OpenHarmony综合智能小车完整工程
