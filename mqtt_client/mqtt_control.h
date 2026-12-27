@@ -10,15 +10,7 @@
 #include "lwip/netifapi.h"
 #include "lwip/netif.h"
 
-typedef enum {
-    CMD_NONE,
-    CMD_FWD,
-    CMD_BACK,
-    CMD_STOP,
-    CMD_LEFT,
-    CMD_RIGHT,
-    CMD_SPEED
-} WifiCommand;
+#include "command.h"
 
 void MqttControlInit(void);
 WifiCommand MqttGetCommand(void);

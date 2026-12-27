@@ -1,19 +1,17 @@
 static_library("my_robot") {
     sources = [
-        "robot_control.c",
-        "trace_model.c",
-        "robot_hcsr04.c",
-        "oled_display.c",
-        "ssd1306.c",
-        "ssd1306_fonts.c",
-        "mqtt_control.c"      
-    ]
-defines = [ 
-        "SSD1306_USE_I2C",
-        "SSD1306_INCLUDE_FONT_7x10"
+        "drivers/motor/robot_control.c",
+        "drivers/ir_trace/trace_model.c",
+        "drivers/hcsr04_ultrasonic/robot_hcsr04.c",
+        "drivers/oled_ssd1306/oled_display.c",
+        "drivers/oled_ssd1306/ssd1306.c",
+        "drivers/oled_ssd1306/ssd1306_fonts.c",
+        "mqtt_client/mqtt_control.c",
+        "mqtt_client/command.c",
     ]
     include_dirs = [
-        "//applications/sample/wifi-iot/app/ssd1306", 
+        "drivers/oled_ssd1306",
+        "mqtt_client",
         "//utils/native/lite/include",
         "//kernel/liteos_m/components/cmsis/2.0",
         "//base/iot_hardware/peripheral/interfaces/kits",
@@ -21,11 +19,12 @@ defines = [
         "//device/soc/hisilicon/hi3861v100/hi3861_adapter/kal",
         "//third_party/lwip/src/include",
         "//third_party/lwip/src/include/lwip",
-        "//third_party/paho_mqtt/MQTTClient-C/src",
-        "//third_party/paho_mqtt/MQTTClient-C/porting/liteos_m",
+        "//third_party/pahomqtt/MQTTPacket/src",
+        "//third_party/pahomqtt/MQTTClient-C/src",
+        "//third_party/pahomqtt/MQTTClient-C/src/liteOS",
     ]
 
-     deps = [
+    deps = [
         "//third_party/pahomqtt:pahomqtt_static",
     ]
 }
