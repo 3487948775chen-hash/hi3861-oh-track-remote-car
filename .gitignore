@@ -1,0 +1,7 @@
+network.local.h
+/build/
+*.elf
+*.bin
+*.hex
+*.zip
+__pycache__/

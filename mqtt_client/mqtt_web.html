@@ -127,20 +127,23 @@
 <body>
     <div class="container">
         <h1>🚗 小车遥控器</h1>
-        
+
         <div class="connect-section">
-            <input type="text" id="broker" placeholder="MQTT Broker地址" value="">
-            <input type="text" id="topic" placeholder="控制主题" value="name">
+            <input type="text" id="broker" placeholder="局域网 Broker 主机">
+            <input type="text" id="topic" value="lab/car/command" aria-label="命令主题">
+            <input type="text" id="statusTopic" value="lab/car/status" aria-label="状态主题">
+            <input type="text" id="username" placeholder="实验用户名" autocomplete="off">
+            <input type="password" id="password" placeholder="实验密码" autocomplete="off">
             <button class="connect-btn" id="connectBtn">连接MQTT</button>
         </div>
-        
+
         <div class="status" id="status">未连接</div>
-        
+
         <div class="speed-control">
             <label>速度: <span class="speed-value" id="speedValue">50</span>%</label>
             <input type="range" id="speedSlider" min="0" max="100" value="50">
         </div>
-        
+
         <div class="controls">
             <div></div>
             <button class="btn direction" id="btnFwd">↑</button>
@@ -152,7 +155,7 @@
             <button class="btn direction" id="btnBack">↓</button>
             <div></div>
         </div>
-        
+
         <div class="status" id="carStatus">等待指令...</div>
     </div>
 
@@ -165,8 +168,9 @@
         var carStatusDiv = document.getElementById('carStatus');
         var speedSlider = document.getElementById('speedSlider');
         var speedValue = document.getElementById('speedValue');
-        
+
        function connect() {
+
     var host = broker.value;
     var port = 8083; // WebSocket 端口
     var clientId = "web_client_" + Math.random().toString(16).substr(2, 8);
@@ -180,35 +184,35 @@
     // 3. 设置连接回调
     client.onConnectionLost = function(responseObject) {
         if (responseObject.errorCode !== 0) {
-            statusDiv.innerHTML = "连接断开: " + responseObject.errorMessage;
+            statusDiv.textContent = "连接断开: " + responseObject.errorMessage;
             console.log("连接丢失:", responseObject.errorMessage);
         }
     };
 
     client.onMessageArrived = function(message) {
         console.log("收到消息:", message.payloadString);
-        carStatusDiv.innerHTML = "收到: " + message.payloadString;
+        carStatusDiv.textContent = "收到: " + message.payloadString;
     };
 
     // 4. 发起连接
     // 修改发起连接的部分
 client.connect({
     onSuccess: function() {
-        statusDiv.innerHTML = "已连接";
+        statusDiv.textContent = "已连接";
         statusDiv.className = "status connected";
-        client.subscribe(topic.value);
+        client.subscribe(document.getElementById("statusTopic").value);
         console.log("MQTT 连接成功!");
     },
     onFailure: function(message) {
-        statusDiv.innerHTML = "连接失败: " + message.errorMessage;
+        statusDiv.textContent = "连接失败: " + message.errorMessage;
         console.log("连接失败详情:", message.errorMessage);
     },
-    userName: "",           // 填入你代码中定义的用户名
-    password: "",      // 填入你代码中定义的密码
-    useSSL: false 
+    userName: document.getElementById("username").value,
+    password: document.getElementById("password").value,
+    useSSL: false
 });
 }
-        
+
         function sendCommand(cmd) {
             if (!client || !client.isConnected()) {
                 alert("请先连接MQTT");
@@ -217,21 +221,21 @@ client.connect({
            var message = new Paho.Message(cmd);
             message.destinationName = topic.value;
             client.send(message);
-            carStatusDiv.innerHTML = "已发送: " + cmd;
+            carStatusDiv.textContent = "已发送: " + cmd;
         }
-        
+
         connectBtn.addEventListener('click', connect);
-        
+
         document.getElementById('btnFwd').addEventListener('click', function() { sendCommand('FWD'); });
         document.getElementById('btnBack').addEventListener('click', function() { sendCommand('BACK'); });
         document.getElementById('btnLeft').addEventListener('click', function() { sendCommand('LEFT'); });
         document.getElementById('btnRight').addEventListener('click', function() { sendCommand('RIGHT'); });
         document.getElementById('btnStop').addEventListener('click', function() { sendCommand('STOP'); });
-        
+
         speedSlider.addEventListener('input', function() {
-            speedValue.innerHTML = this.value;
+            speedValue.textContent = this.value;
         });
-        
+
         speedSlider.addEventListener('change', function() {
             sendCommand('SPEED:' + this.value);
         });

@@ -21,7 +21,6 @@ float GetDistance(void) {
     unsigned int flag = 0;
     unsigned long timeout_start = hi_get_us();
 
-    IoTWatchDogDisable();
     hi_io_set_func(GPIO_8, GPIO_FUNC);
 
     IoTGpioSetDir(GPIO_8, IOT_GPIO_DIR_IN);
@@ -32,7 +31,7 @@ float GetDistance(void) {
     IoTGpioSetOutputVal(GPIO_7, IOT_GPIO_VALUE0);
 
     while (1) {
-        IoTGpioGetInputVal(GPIO_8, &value);
+        if (IoTGpioGetInputVal(GPIO_8, &value) != 0) return -1.0f;
 
         if (value == IOT_GPIO_VALUE1 && flag == 0) {
             start_time = hi_get_us();

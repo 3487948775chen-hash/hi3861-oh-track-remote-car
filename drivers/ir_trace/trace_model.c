@@ -29,6 +29,9 @@ static int g_sensor_isr_inited = 0;
 #define TURN_INNER_RATIO 15
 
 void MotorInit(void) {
+    static int ready = 0;
+    if (ready) return;
+    ready = 1;
     IoTGpioSetDir(MOTOR_L_IN2, IOT_GPIO_DIR_OUT);
     IoTGpioSetOutputVal(MOTOR_L_IN2, IOT_GPIO_VALUE0);
 
@@ -120,11 +123,11 @@ void MotorBackward(int speed) {
     // 1. 将 IN2 设为高电平 (准备倒车)
     IoTGpioSetOutputVal(MOTOR_L_IN2, IOT_GPIO_VALUE1);
     IoTGpioSetOutputVal(MOTOR_R_IN2, IOT_GPIO_VALUE1);
-    
+
     // 2. 核心修复：反转占空比！
     // 假设你的 speed 范围是 0 - 100
-    int reverse_speed = 100 - speed; 
-    
+    int reverse_speed = 100 - speed;
+
     // 防止数值越界
     if (reverse_speed < 0) reverse_speed = 0;
     if (reverse_speed > 100) reverse_speed = 100;
@@ -204,6 +207,7 @@ int TraceLine(int base_speed) {
     /* 优先响应中断捕捉到的直角拐弯 */
     if (g_corner_left_flag) {
         g_corner_left_flag = 0;
+        finish_count = 0;
         turn_state = TURN_LEFT;
         turn_hold_count = TURN_HOLD_FRAMES;
         TraceApplyTurnLeft(base_speed);
@@ -211,6 +215,7 @@ int TraceLine(int base_speed) {
     }
     if (g_corner_right_flag) {
         g_corner_right_flag = 0;
+        finish_count = 0;
         turn_state = TURN_RIGHT;
         turn_hold_count = TURN_HOLD_FRAMES;
         TraceApplyTurnRight(base_speed);
@@ -224,7 +229,7 @@ int TraceLine(int base_speed) {
     IoTGpioGetInputVal(GPIO12, &right_val);
     g_left_sensor = left_val;
     g_right_sensor = right_val;
-  
+
     if (left_val == IOT_GPIO_VALUE1 && right_val == IOT_GPIO_VALUE1) {
         finish_count++;
         if (finish_count >= FINISH_CONSEC_COUNT) {
