@@ -61,3 +61,18 @@ flowchart LR
 OLED 头文件标注了原作者及 [上游项目](https://github.com/afiskon/stm32-ssd1306)。Paho 浏览器脚本保留 IBM 版权和 EPL 1.0 / EDL 1.0 声明，固件依赖另由 SDK 提供。仓库未统一授予开源许可。再分发前须核对驱动、字库、脚本和课程材料的授权及随附许可文本。
 
 建议 Topics · `hi3861` `openharmony` `embedded-c` `mqtt` `line-follower` `robotics`
+
+## 提交前检查
+
+把实际连接参数只放在本机的 `network.local.h`。执行 `git add` 后、提交前，在仓库根目录运行以下命令。Windows 可用 `python` 代替 `python3`。
+
+```sh
+python3 tests/check_staged.py
+python3 tests/test_staged.py
+```
+
+第一项读取 Git 暂存区的完整快照，拒绝本机配置、未审核附件、疑似学号或报告文件名及部分硬编码连接参数。修改网络模板、现有演示截图或压缩版 Paho 脚本时，先人工核查隐私，再更新脚本中的 SHA-256 摘要。第二项使用合成样例测试检查规则。失败信息只显示类别和可用行号，请在本机检查暂存内容，避免把原文复制到公开日志。
+
+CI 在推送后才运行，无法阻止已经推送的内容公开。这些规则不能覆盖所有写法，也不扫描历史。发现真实凭据曾被提交时，应先停用或轮换，再处理已有副本。
+
+如需在本机自动拦截，可在审阅钩子与检查脚本后，先用 `git config --get core.hooksPath` 核对现有配置并检查已有钩子。未使用其他钩子时，在该仓库内执行 `git config --local core.hooksPath .githooks`。已有项目钩子时可把检查命令集成到现有流程，避免覆盖。用 `git config --local --unset core.hooksPath` 可撤销上述新设置。钩子只能检查当前提交的文件，不能清除旧提交。

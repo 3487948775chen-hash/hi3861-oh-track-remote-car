@@ -175,7 +175,6 @@
     var port = 8083; // WebSocket 端口
     var clientId = "web_client_" + Math.random().toString(16).substr(2, 8);
 
-    console.log("准备连接到:", host, "端口:", port);
 
     // 2. 使用 Paho.Client 创建实例
     // 注意：Paho 库会自动添加 ws:// 协议，所以 host 参数只需 IP 即可
@@ -185,12 +184,10 @@
     client.onConnectionLost = function(responseObject) {
         if (responseObject.errorCode !== 0) {
             statusDiv.textContent = "连接断开: " + responseObject.errorMessage;
-            console.log("连接丢失:", responseObject.errorMessage);
         }
     };
 
     client.onMessageArrived = function(message) {
-        console.log("收到消息:", message.payloadString);
         carStatusDiv.textContent = "收到: " + message.payloadString;
     };
 
@@ -201,11 +198,9 @@ client.connect({
         statusDiv.textContent = "已连接";
         statusDiv.className = "status connected";
         client.subscribe(document.getElementById("statusTopic").value);
-        console.log("MQTT 连接成功!");
     },
     onFailure: function(message) {
         statusDiv.textContent = "连接失败: " + message.errorMessage;
-        console.log("连接失败详情:", message.errorMessage);
     },
     userName: document.getElementById("username").value,
     password: document.getElementById("password").value,

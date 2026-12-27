@@ -93,7 +93,7 @@ static int mqtt_connect(void) {
     if (rc != 0) {
         printf("[MQTT] Subscribe failed!\n");
     } else {
-        printf("[MQTT] Subscribe Success! Listening on %s\n", MQTT_TOPIC_SUB);
+        printf("MQTT subscribed.\n");
     }
 
     if (rc == 0) MQTTStartTask(&mq_client);
@@ -136,7 +136,7 @@ static void MqttTask(void *arg) {
 
                 if (!ip4_addr_isany(&netif->ip_addr.u_addr.ip4)) {
                     snprintf(car_ip, sizeof(car_ip), "%s", ipaddr_ntoa(&netif->ip_addr));
-                    printf("[WIFI] Got IP: %s\n", car_ip);
+                    printf("Network address acquired.\n");
 
                     // 仅在获取到 IP 后才尝试连接 MQTT
                     if (mqtt_connect() == 0) {

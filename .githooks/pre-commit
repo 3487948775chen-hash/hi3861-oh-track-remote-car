@@ -1,0 +1,6 @@
+#!/bin/sh
+# Git runs pre-commit in the repository root, with the proposed index.
+if python -c 'import sys; sys.exit(sys.version_info.major != 3)' >/dev/null 2>&1; then
+    exec python tests/check_staged.py
+fi
+exec python3 tests/check_staged.py
